@@ -1,5 +1,5 @@
 [package]
-name = "sw-rules"
+name = "taleaxis-rules"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-sw-core.workspace = true
+taleaxis-core.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true

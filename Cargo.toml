@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/rules"]
+members = ["crates/core", "crates/rules", "crates/system"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,8 +9,10 @@ rust-version = "1.100"
 publish = false
 
 [workspace.dependencies]
-sw-core = { path = "crates/core" }
-sw-rules = { path = "crates/rules" }
+taleaxis-core = { path = "crates/core" }
+taleaxis-rules = { path = "crates/rules" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 proptest = "=1.12.0"
 criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
 
@@ -39,8 +41,13 @@ ignore-imports = true
 
 [[workspace.metadata.fallow.boundaries.crates]]
 rule = "core-is-independent"
-from = ["sw-core"]
-deny = ["sw-rules"]
+from = ["taleaxis-core"]
+deny = ["taleaxis-rules", "taleaxis-system"]
+
+[[workspace.metadata.fallow.boundaries.crates]]
+rule = "rules-are-headless"
+from = ["taleaxis-rules"]
+deny = ["taleaxis-system"]
 
 [profile.dev]
 debug = 1

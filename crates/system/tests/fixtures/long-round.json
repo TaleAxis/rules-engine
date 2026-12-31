@@ -1,0 +1,7 @@
+{
+  "formatVersion": 1,
+  "id": "long-round",
+  "revision": 1,
+  "name": "Длинный раунд",
+  "roundSeconds": 12
+}

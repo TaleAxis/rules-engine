@@ -1,0 +1,7 @@
+{
+  "formatVersion": 1,
+  "id": "short-round",
+  "revision": 1,
+  "name": "Короткий раунд",
+  "roundSeconds": 6
+}
