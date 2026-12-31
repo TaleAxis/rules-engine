@@ -49,6 +49,15 @@ rule = "rules-are-headless"
 from = ["taleaxis-rules"]
 deny = ["taleaxis-system"]
 
+[[workspace.metadata.fallow.boundaries.sources]]
+rule = "keep-host-io-and-clocks-out-of-engine"
+paths = ["crates/core/src", "crates/rules/src", "crates/system/src"]
+scope = "production"
+deny = [
+    "std::fs", "std::net", "std::process",
+    "std::time::SystemTime::now", "std::time::Instant::now",
+]
+
 [profile.dev]
 debug = 1
 

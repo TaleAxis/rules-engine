@@ -1,2 +1,17 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+
+# Check the resolved item, including renamed or grouped imports.
+disallowed-methods = [
+    "std::time::Instant::now", "std::time::Instant::elapsed",
+    "std::time::SystemTime::now", "std::time::SystemTime::elapsed",
+    "std::fs::read", "std::fs::read_to_string", "std::fs::write",
+    "std::fs::read_dir", "std::fs::metadata", "std::fs::create_dir_all",
+    "std::fs::remove_file", "std::fs::copy", "std::fs::rename",
+    "std::process::id", "std::process::exit", "std::process::abort",
+]
+disallowed-types = [
+    "std::fs::File", "std::fs::OpenOptions",
+    "std::net::TcpStream", "std::net::TcpListener", "std::net::UdpSocket",
+    "std::process::Command", "std::process::Child",
+]

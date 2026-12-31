@@ -10,7 +10,9 @@ architecture:
 
 lint:
     cargo fmt --all -- --check
-    cargo clippy --locked --workspace --all-targets -- -D warnings
+    # Only the production libraries must avoid host APIs. Tests and benchmarks may use them.
+    cargo clippy --locked --workspace --lib -- -D warnings
+    cargo clippy --locked --workspace --all-targets -- -D warnings -A clippy::disallowed_methods -A clippy::disallowed_types
     cargo fallow check --locked --fail-on-issues
     cargo deny --locked check --hide-inclusion-graph
     actionlint
