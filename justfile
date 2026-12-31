@@ -1,7 +1,12 @@
 set windows-shell := ["powershell.exe", "-NoProfile", "-Command"]
 
+python := if os() == "windows" { "python" } else { "python3" }
+
 default:
     @just --list
+
+architecture:
+    {{python}} tools/test_architecture.py
 
 lint:
     cargo fmt --all -- --check
@@ -27,4 +32,4 @@ docs:
 bench:
     cargo bench --locked -p taleaxis-rules --bench turns
 
-check: lint test coverage docs
+check: architecture lint test coverage docs
