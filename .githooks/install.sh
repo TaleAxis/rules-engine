@@ -11,23 +11,17 @@ if [ -L "$hook" ] || { [ -e "$hook" ] && ! grep -qx '# TaleAxis pre-commit' "$ho
     exit 1
 fi
 
-# Record only tool directories for GUI clients, separately for each Git worktree.
-dirs=
-for tool in just python3 python cargo cargo-clippy cargo-fmt cargo-fallow cargo-deny typos actionlint zizmor; do
-    if path=$(command -v "$tool"); then
-        case "$path" in
-            /*) dir=$(dirname "$path") ;;
-            *) continue ;;
-        esac
-        case ":$dirs:" in
-            *":$dir:"*) ;;
-            *) dirs="${dirs:+$dirs:}$dir" ;;
-        esac
-    fi
-done
-command -v just >/dev/null || { echo "Run mise exec -- just hooks" >&2; exit 1; }
-mkdir -p "$(dirname "$hook")"
+# Install from a trusted checkout. Keep executables and policy outside the index.
+trusted="$(git rev-parse --absolute-git-dir)/taleaxis-hooks"
+python=$(command -v python3 || command -v python)
+mkdir -p "$trusted" "$(dirname "$hook")"
+printf '%s\n' "$python" > "$trusted/python"
+# Native Python on Windows needs a Windows path for Git Bash's executable.
+git_path=$(command -v git)
+if command -v cygpath >/dev/null; then git_path=$(cygpath -am "$git_path"); fi
+printf '%s\n' "$git_path" > "$trusted/git"
+rustup which rustfmt > "$trusted/rustfmt"
+cp .githooks/check_index.py tools/test_source.py rustfmt.toml "$trusted/"
 cp .githooks/pre-commit "$hook"
 chmod +x "$hook"
-printf '%s\n' "$dirs" > "$(git rev-parse --absolute-git-dir)/taleaxis-hooks.path"
 echo "Installed $hook"
