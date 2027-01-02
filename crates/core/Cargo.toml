@@ -10,3 +10,13 @@ workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+criterion.workspace = true
+stats_alloc.workspace = true
+
+[[bench]]
+name = "memory"
+harness = false
+
+[[bench]]
+name = "resolve"
+harness = false
