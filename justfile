@@ -39,14 +39,26 @@ test:
 
 coverage:
     cargo llvm-cov clean --workspace
-    cargo llvm-cov --locked -p taleaxis-core --fail-under-lines 90
+    cargo llvm-cov --locked -p taleaxis-core --fail-under-lines 95
     cargo llvm-cov --locked -p taleaxis-rules --fail-under-lines 95
     cargo llvm-cov --locked -p taleaxis-system --fail-under-lines 95
 
 docs:
     cargo doc --locked --workspace --no-deps
 
+memory:
+    cargo bench --locked -p taleaxis-core --profile dev --bench memory
+
+mutations:
+    {{python}} tools/test_mutations.py
+
+[env('PROPTEST_RNG_SEED', '1701')]
+[env('PROPTEST_CASES', '1000000')]
+fuzz:
+    cargo test --locked --release -p taleaxis-core --test fuzz
+
 bench:
+    cargo bench --locked -p taleaxis-core --bench resolve --bench memory
     cargo bench --locked -p taleaxis-rules --bench turns
 
-check: test-hooks architecture lint test coverage docs
+check: test-hooks architecture lint test memory mutations coverage docs

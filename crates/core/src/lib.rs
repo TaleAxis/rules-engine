@@ -1,40 +1,53 @@
-//! World time advances only on explicit host commands. No OS clock or rendering.
+//! Deterministic, stateless resolution of turn-based actions on explicit inputs.
+//!
+//! Two simultaneous contributions share the same input. Only a successful call
+//! returns a patch. The caller decides whether to apply it.
+//!
+//! ```
+//! use taleaxis_core::{Action, Context, Error, GameState, Step, Turn, Value::Number, resolve};
+//!
+//! let key = (7, 1);
+//! let mut state = GameState::from([(key, Number(10))]);
+//! let turn = Turn::new(3, [1, 2]);
+//! let actions = vec![Action::new(1, 1, -3), Action::new(2, 2, -5)];
+//! let rule = |action: &Action<i64>, ctx: &mut Context<'_>| {
+//!     ctx.add(key, action.input);
+//!     Ok(())
+//! };
+//! let result = resolve(&state, &turn, &[Step::Together(actions)], &rule)?;
+//! assert_eq!(state[&key], Number(10));
+//! result.apply_to(&mut state);
+//! assert_eq!(state[&key], Number(2));
+//! # Ok::<(), Error>(())
+//! ```
 
-/// A point on the campaign timeline, measured in whole seconds since its start.
-#[derive(Clone, Copy, Debug, Default, Eq, Ord, PartialEq, PartialOrd)]
-pub struct WorldTime(u64);
+#![deny(missing_docs)]
 
-impl WorldTime {
-    /// Return the new time, rejecting overflow instead of wrapping back to zero.
-    #[must_use]
-    pub fn advanced_by(self, seconds: u64) -> Option<Self> {
-        self.0.checked_add(seconds).map(Self)
-    }
+mod action;
+mod batch;
+mod change_set;
+mod context;
+mod error;
+mod event;
+mod proposal;
+mod resolve;
+mod rules;
+mod state;
+mod time;
+mod trace;
+mod turn;
+mod view;
 
-    /// An expired effect always has zero remaining seconds.
-    #[must_use]
-    pub fn seconds_until(self, end: Self) -> u64 {
-        end.0.saturating_sub(self.0)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::WorldTime;
-    use proptest::prelude::*;
-
-    proptest! {
-        #[test]
-        fn expiry_never_underflows(now: u64, end: u64) {
-            let left = WorldTime(now).seconds_until(WorldTime(end));
-            prop_assert_eq!(now.checked_add(left), Some(now.max(end)));
-        }
-
-        #[test]
-        fn advancing_matches_wide_arithmetic(now: u64, delta: u64) {
-            let sum = u128::from(now) + u128::from(delta);
-            let expected = u64::try_from(sum).ok().map(WorldTime);
-            prop_assert_eq!(WorldTime(now).advanced_by(delta), expected);
-        }
-    }
-}
+pub use action::{Action, Step};
+pub use change_set::ChangeSet;
+pub use context::Context;
+pub use error::Error;
+pub use event::Event;
+pub use proposal::{Operation, Proposal};
+pub use resolve::{resolve, resolve_traced};
+pub use rules::Rules;
+pub use state::{GameState, Key, Value};
+pub use time::WorldTime;
+pub use trace::Trace;
+pub use turn::Turn;
+pub use view::View;
